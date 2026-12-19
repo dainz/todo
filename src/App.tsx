@@ -89,8 +89,25 @@ export function App() {
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [needsExternalBrowser, setNeedsExternalBrowser] = useState(false);
+  const [themeMode, setThemeMode] = useState<'auto' | 'light' | 'dark'>('auto');
 
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync manual theme override; 'auto' follows OS prefers-color-scheme
+  useEffect(() => {
+    const root = document.documentElement;
+    if (themeMode === 'auto') {
+      delete root.dataset.theme;
+    } else {
+      root.dataset.theme = themeMode;
+    }
+  }, [themeMode]);
+
+  function cycleThemeMode() {
+    setThemeMode((current) =>
+      current === 'auto' ? 'dark' : current === 'dark' ? 'light' : 'auto'
+    );
+  }
 
   // Normalize 127.0.0.1 -> localhost on load
   useEffect(() => {
@@ -486,67 +503,102 @@ export function App() {
           <p className="date-subtitle">{getTodayLabel()}</p>
         </div>
 
-        <div className="auth-area" ref={accountMenuRef}>
-          {authReady && !user && (
-            <button
-              id="sign-in-google-btn"
-              type="button"
-              className="btn-google"
-              onClick={handleSignInClick}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z" />
-                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24Z" />
-                <path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1Z" />
-                <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5Z" />
+        <div className="header-controls">
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            className="btn-theme"
+            onClick={cycleThemeMode}
+            title={`Theme: ${themeMode === 'auto' ? 'Auto (system)' : themeMode === 'dark' ? 'Dark' : 'Light'}`}
+            aria-label={`Switch theme (current: ${themeMode})`}
+          >
+            {themeMode === 'dark' ? (
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
               </svg>
-              Sign in with Google
-            </button>
-          )}
+            ) : themeMode === 'light' ? (
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            ) : (
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v18" />
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+              </svg>
+            )}
+          </button>
 
-          {user && (
-            <>
+          <div className="auth-area" ref={accountMenuRef}>
+            {authReady && !user && (
               <button
-                id="account-menu-btn"
+                id="sign-in-google-btn"
                 type="button"
-                className="user-chip"
-                onClick={() => setShowAccountMenu((v) => !v)}
-                aria-expanded={showAccountMenu}
-                aria-haspopup="menu"
+                className="btn-google"
+                onClick={handleSignInClick}
               >
-                {user.photoURL ? (
-                  <img
-                    className="user-avatar"
-                    src={user.photoURL}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <span className="user-avatar" aria-hidden="true">
-                    {getInitials(user)}
-                  </span>
-                )}
-                <span className="user-name">{user.displayName || user.email}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z" />
+                  <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24Z" />
+                  <path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.2-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1Z" />
+                  <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5Z" />
+                </svg>
+                Sign in with Google
               </button>
+            )}
 
-              {showAccountMenu && (
-                <div className="account-menu" role="menu">
-                  <p className="account-menu-email">{user.email}</p>
-                  <p className="account-sync-note">Synced across your devices</p>
-                  <button
-                    type="button"
-                    className="btn-signout"
-                    onClick={async () => {
-                      setShowAccountMenu(false);
-                      await signOutUser();
-                    }}
-                  >
-                    Sign out
-                  </button>
-                </div>
-              )}
-            </>
-          )}
+            {user && (
+              <>
+                <button
+                  id="account-menu-btn"
+                  type="button"
+                  className="user-chip"
+                  onClick={() => setShowAccountMenu((v) => !v)}
+                  aria-expanded={showAccountMenu}
+                  aria-haspopup="menu"
+                >
+                  {user.photoURL ? (
+                    <img
+                      className="user-avatar"
+                      src={user.photoURL}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="user-avatar" aria-hidden="true">
+                      {getInitials(user)}
+                    </span>
+                  )}
+                  <span className="user-name">{user.displayName || user.email}</span>
+                </button>
+
+                {showAccountMenu && (
+                  <div className="account-menu" role="menu">
+                    <p className="account-menu-email">{user.email}</p>
+                    <p className="account-sync-note">Synced across your devices</p>
+                    <button
+                      type="button"
+                      className="btn-signout"
+                      onClick={async () => {
+                        setShowAccountMenu(false);
+                        await signOutUser();
+                      }}
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </header>
 
@@ -604,7 +656,7 @@ export function App() {
             <button
               key={cat.name}
               type="button"
-              className={`cat-pill${selectedCategory === cat.name ? ' active' : ''}`}
+              className={`cat-pill cat-pill-${cat.color}${selectedCategory === cat.name ? ' active' : ''}`}
               onClick={() => handleSelectCategory(cat.name)}
             >
               <span className={`cat-dot dot-${cat.color}`} />

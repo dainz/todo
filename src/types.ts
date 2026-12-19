@@ -43,11 +43,11 @@ export const BUILT_IN_CATEGORIES: CategoryOption[] = [
 ];
 
 export const CATEGORY_COLORS: { value: CategoryColor; label: string }[] = [
-  { value: 'cobalt', label: 'Cobalt' },
-  { value: 'sage', label: 'Sage' },
-  { value: 'terracotta', label: 'Terracotta' },
+  { value: 'cobalt', label: 'Blue' },
+  { value: 'sage', label: 'Emerald' },
+  { value: 'terracotta', label: 'Coral' },
   { value: 'amber', label: 'Amber' },
-  { value: 'plum', label: 'Plum' },
+  { value: 'plum', label: 'Berry' },
   { value: 'slate', label: 'Slate' },
 ];
 
