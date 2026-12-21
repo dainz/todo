@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "Todo": {
+      "title": "Todo",
+      "description": "A personal or work task belonging to a signed-in user.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Task headline.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional additional details for the task.",
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "description": "Category label such as Work, Personal, or a custom category.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "priority": {
+          "type": "string",
+          "description": "Priority level of the task.",
+          "enum": ["high", "normal", "low"]
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task has been completed."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Optional due date in YYYY-MM-DD format or empty string.",
+          "maxLength": 10,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the task owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp in epoch milliseconds."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp in epoch milliseconds."
+        },
+        "completedAt": {
+          "type": "number",
+          "description": "Completion timestamp in epoch milliseconds (0 when not completed)."
+        }
+      },
+      "required": [
+        "title",
+        "notes",
+        "category",
+        "priority",
+        "completed",
+        "dueDate",
+        "ownerId",
+        "createdAt",
+        "updatedAt",
+        "completedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A user-defined custom task category.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the category.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "color": {
+          "type": "string",
+          "description": "Visual accent token for the category.",
+          "enum": ["terracotta", "sage", "slate", "amber", "cobalt", "plum"]
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the category owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp in epoch milliseconds."
+        }
+      },
+      "required": ["name", "color", "ownerId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/todos/{todoId}": {
+      "schema": "Todo",
+      "description": "Private ongoing todo items scoped to each signed-in user via ownerId."
+    },
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Private custom categories created by each signed-in user via ownerId."
+    }
+  }
+}
